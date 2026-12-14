@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#040b14">
+<title>PhanTac: A Fully Sensorized Anthropomorphic Finger with Phalanx-level Distributed 3D Tactile Sensing</title>
+<meta name="description" content="Explore PhanTac, a robotic finger that estimates 3D contact location and three-axis force across all three phalanges. Research from EPFL and Melexis.">
+<meta property="og:title" content="PhanTac: A Fully Sensorized Anthropomorphic Finger with Phalanx-level Distributed 3D Tactile Sensing">
+<meta property="og:image" content="assets/img/photo_strawberry.jpg">
+<link rel="icon" href="assets/mark.svg">
+
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/gsap.min.js"></script>
+<script defer src="vendor/ScrollTrigger.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7z M14 2v6h5 M8.5 12h7 M8.5 16h5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-cite" viewBox="0 0 24 24"><path d="M10 6H4v7h4q0 4-4 5M20 6h-6v7h4q0 4-4 5"/></symbol>
+<symbol id="i-loc" viewBox="0 0 24 24"><path d="M12 1v5m0 12v5M1 12h5m12 0h5 M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></symbol>
+<symbol id="i-force" viewBox="0 0 24 24"><path d="M12 13V2m-3 3 3-3 3 3 M12 13l10 5m-1-4 1 4-4 1M12 13 2 18m1-4-1 4 4 1"/></symbol>
+<symbol id="i-mag" viewBox="0 0 24 24"><path d="M2 6c5-6 15 6 20 0M2 12c5-6 15 6 20 0M2 18c5-6 15 6 20 0"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 2v19M5 14l7 7 7-7"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 22V3M5 10l7-7 7 7"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5H6M19 5v13"/></symbol>
+<symbol id="i-pointer" viewBox="0 0 24 24"><path d="M3 3l7 18 2.5-7 6 6 2-2-6-6L21 10z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8z M4 16V3h12"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></symbol></svg>
+<a class="skip" href="#design">Skip interactive overview</a>
+<header>
+ <div class="frame top">
+  <a class="brand" href="#overview"><img src="assets/logos/PhanTac-B-dark.svg" alt="PhanTac"></a>
+  <nav id="nav" aria-label="Main">
+   <a href="#overview" aria-current="location">Overview</a><a href="#design">Sensing</a><a href="#experiments">Experiments</a><a href="#demos">Demos</a><a href="#resources">Resources</a>
+  </nav>
+  <div class="partners"><a href="https://www.epfl.ch/labs/create/" target="_blank" rel="noopener"><img src="assets/img/logo_epfl.png" alt="EPFL CREATE Lab"></a><i></i><a href="https://www.melexis.com/" target="_blank" rel="noopener"><img src="assets/img/logo_melexis_light.png" alt="Melexis"></a></div>
+  <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+ </div>
+</header>
+<main>
+<section class="hero" id="overview">
+ <div class="aura"></div><canvas id="dust" aria-hidden="true"></canvas><div class="grid"></div>
+ <div class="frame intro">
+  <div class="heading">
+   <div class="eyebrow">IEEE/ASME Transactions on Mechatronics <span>·</span> 2026</div>
+   <h1><img src="assets/logos/PhanTac-B-dark.svg" alt="PhanTac"></h1>
+   <p class="tagline">Giving robotic fingers a sense of touch.</p>
+  </div>
+  <div class="byline">
+   <p class="title">PhanTac: A Fully Sensorized Anthropomorphic Finger with Phalanx&#8209;level Distributed 3D Tactile Sensing</p>
+   <p class="authors"><span>Huijiang&nbsp;Wang<sup>1</sup>,</span> <span>Théo&nbsp;Le&nbsp;Signor<sup>2</sup>,</span> <span>Yu&nbsp;Zhang<sup>1</sup>,</span> <span>Grégoire&nbsp;Lacroix<sup>2</sup>,</span><br class="wide"> <span>Jaemin&nbsp;Eom<sup>1</sup>,</span> <span>Dirk&nbsp;Ettelt<sup>2</sup>,</span> <span>Gaël&nbsp;Close<sup>2</sup>,</span> <span>Josie&nbsp;Hughes<sup>1</sup></span></p>
+   <p class="aff"><sup>1</sup> The CREATE Lab, EPFL, 1015 Lausanne, Switzerland<br><sup>2</sup> Melexis Technologies SA, 2022 Bevaix, Switzerland</p>
+   <div class="actions"><a class="button primary" href="assets/PhanTac_paper.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg> Paper</a>
+<button class="button" data-video="overview"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Video</button>
+<button class="button" data-open="bib"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg> BibTeX</button></div>
+  </div>
+  <div class="interactive">
+   <div id="viewport" class="viewport" role="group" aria-label="PhanTac. Use left and right arrows to explore the three phalanges." tabindex="0">
+    <img class="fallback" src="assets/model.png" alt="PhanTac CAD assembly showing the distal, middle and proximal phalanges">
+    <canvas id="model" aria-hidden="true"></canvas>
+    <svg class="overlay" aria-hidden="true"></svg>
+    <div class="readout" hidden><small>CAD coordinates</small><b></b><span></span></div>
+   </div>
+   <div class="console">
+    <div class="modes" role="group" aria-label="Visualization mode">
+    <button aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-loc"/></svg>Contact Location</button>
+    <button aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-force"/></svg>3D Force</button>
+    <button aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-mag"/></svg>Magnetic Field</button>
+    </div>
+    <p class="hint"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg><span>Tap or slide to switch modes</span></p>
+   </div>
+  </div>
+  <a class="scroll" href="#design"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg> Scroll to explore</a>
+  <a class="render-link" href="#renders"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg> CAD renders</a>
+ </div>
+</section>
+<section id="design" class="chapter">
+ <div class="wrap paired">
+  <article class="assembly demo">
+   <div class="demo-head"><div class="eyebrow">01 / Anatomy</div><button class="auto" aria-label="Pause assembly animation"><i aria-hidden="true"></i><span>Pause</span></button></div>
+   <h2>Embodied tactile sensing<span>.</span></h2>
+   <div class="demo-stage" id="cutaway"><img src="assets/renders/exploded.webp" loading="lazy" alt="Exploded CAD view of silicone skin, magnets, subskin, electronics and printed bones."></div>
+   <div class="slider">
+    <label for="explode">Assembled</label>
+    <div class="rail"><input id="explode" type="range" min="0" max="100" step="1" value="94" aria-label="Separate the finger layers"><span class="knob" aria-hidden="true"><svg viewBox="0 0 24 16"><path d="M9 3 4 8l5 5m6-10 5 5-5 5"/></svg></span></div>
+    <label for="explode">Exploded</label>
+   </div>
+   <div class="drag-guide"><span aria-hidden="true">↔</span> Drag to separate the layers</div>
+   <div class="layers" role="group" aria-label="Reveal assembly layers">
+    <button aria-pressed="false">Skin</button><button aria-pressed="false">Magnets</button><button aria-pressed="false">Sensors</button><button aria-pressed="true">Skeleton</button>
+   </div>
+   <p id="layers-desc">The printed bones carry the sensors in recessed seats. Internal channels route the actuation tendons.</p>
+   <button class="link" data-fig="1">View original design figure <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  </article>
+  <article id="mechanism" class="diagram demo">
+   <div class="demo-head"><div class="eyebrow">02 / Mechanism</div><button class="auto" aria-label="Pause compression animation"><i aria-hidden="true"></i><span>Pause</span></button></div>
+   <h2>From magnetism to touch<span>.</span></h2>
+   <div class="demo-stage" id="cross-section">
+   <svg viewBox="0 0 570 350" role="img" aria-label="Schematic cross-section. Two magnets from a group of four move with the skin above a fixed Hall sensor.">
+    <defs>
+     <linearGradient id="silicone" x2="0" y2="1"><stop stop-color="#b3d4ff" stop-opacity=".44"/><stop offset="1" stop-color="#476fa0" stop-opacity=".08"/></linearGradient>
+     <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#eef6ff"/><stop offset=".5" stop-color="#7296bb"/><stop offset="1" stop-color="#354967"/></linearGradient>
+     <radialGradient id="pressure"><stop stop-color="#fff0f4"/><stop offset=".28" stop-color="#ed628c" stop-opacity=".7"/><stop offset="1" stop-color="#c73a64" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g stroke="#85a2c7" fill="none"><path d="M80 310h410M130 310v-22h310v22M130 288h310v-9H130z" fill="#162f4a"/><path d="M245 279v-28h80v28" fill="url(#steel)"/></g>
+    <g id="flux" fill="none" stroke="var(--accent-text)"></g>
+    <path id="membrane" fill="url(#silicone)" stroke="#a4c5eb"/>
+    <ellipse id="contact-glow" cx="285" cy="80" rx="64" ry="10" fill="url(#pressure)"/>
+    <g id="magpair" fill="url(#steel)" stroke="#ecf4ff"><rect x="176" y="126" width="54" height="26" rx="4"/><rect x="340" y="126" width="54" height="26" rx="4"/></g>
+    <g id="press" stroke="var(--accent-text)" stroke-width="2"><path d="M285 12v62m-7-7 7 7 7-7" fill="none"/></g>
+    <g class="labels"><text id="contact-word" x="300" y="36">Contact</text><text x="16" y="125">Skin</text><text id="mag-word" x="460" y="144">Magnets</text><text x="372" y="264">Hall sensor</text><text x="285" text-anchor="middle" y="336">Flexible printed circuit board</text></g>
+   </svg>
+   </div>
+   <div class="slider">
+    <label for="load">At rest</label>
+    <div class="rail"><input id="load" type="range" min="0" max="100" step="1" value="35" aria-label="Compress the illustrated skin"><span class="knob" aria-hidden="true"><svg viewBox="0 0 24 16"><path d="M9 3 4 8l5 5m6-10 5 5-5 5"/></svg></span></div>
+    <label for="load">Compressed</label>
+   </div>
+   <div class="drag-guide"><span aria-hidden="true">↔</span> Drag to compress the skin</div>
+   <p class="pipeline">A neural network converts the Hall sensor’s magnetic field readings into a 3D contact position and force for each phalanx.</p>
+   <button class="link" data-fig="3">See the sensing pipeline <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  </article>
+ </div>
+</section>
+<section id="touch" class="story">
+ <div class="wrap split">
+  <div class="narrative"><div class="eyebrow">03 / Motivation</div>
+   <h2>The sense<br>of touch<span>.</span></h2>
+   <p>When a finger curls around a strawberry, the fruit presses against the middle and base of the finger as well as the tip. A fingertip sensor misses much of that grasp.</p>
+   <p>PhanTac senses contact on each of the three phalanges. Each segment reports where it touches the object and how much force it feels along three axes.</p>
+   <button class="link" data-video="overview"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Watch the overview <small>04:53</small></button>
+  </div>
+  <figure class="berry"><img src="assets/img/photo_strawberry.jpg" loading="lazy" alt="The three segments of PhanTac curling around a strawberry."><figcaption>Three-point grasp</figcaption></figure>
+ </div>
+</section>
+<section id="renders" aria-labelledby="render-heading">
+ <div class="wrap">
+  <div class="render-title"><h2 id="render-heading">Inside PhanTac<span>.</span></h2><div class="eyebrow">CAD renders</div></div>
+  <div class="render-grid">
+   <a class="studio" href="assets/renders/assembly.webp" target="_blank" rel="noopener" aria-label="Assembly — open full-resolution CAD render">
+    <img loading="lazy" width="2560" height="1440" src="assets/renders/assembly.webp" alt="Assembled finger with a pink fingertip and two blue silicone sleeves">
+    <span>Assembly<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+   </a>
+   <a class="studio" href="assets/renders/exploded.webp" target="_blank" rel="noopener" aria-label="Layers — open full-resolution CAD render">
+    <img loading="lazy" width="2560" height="1440" src="assets/renders/exploded.webp" alt="Exploded view of skin, magnets, subskin, electronics and bones">
+    <span>Layers<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+   </a>
+   <a class="studio" href="assets/renders/detail.webp" target="_blank" rel="noopener" aria-label="Fingertip — open full-resolution CAD render">
+    <img loading="lazy" width="2560" height="1440" src="assets/renders/detail.webp" alt="Magnets lifted from the pockets in the fingertip">
+    <span>Fingertip<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+   </a>
+   <a class="studio" href="assets/renders/core.webp" target="_blank" rel="noopener" aria-label="Electronics — open full-resolution CAD render">
+    <img loading="lazy" width="2560" height="1440" src="assets/renders/core.webp" alt="Flexible circuit boards on the distal and middle phalanges">
+    <span>Electronics<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+   </a>
+  </div>
+ </div>
+</section>
+<section class="chapter" id="experiments">
+ <div class="wrap">
+  <div class="eyebrow">04 / Contact estimation</div>
+  <h2>Where and how much<span>?</span></h2>
+  <div class="test-grid">
+   <figure>
+    <button class="contact-figure" data-fig="10" aria-label="Enlarge Figure 11 from the paper">
+     <img src="assets/img/fig11_localization.jpg" loading="lazy" alt="Figure 11. Four grasps, the measured contact positions and 3D forces, and localization accuracy for each phalanx.">
+    </button>
+    <figcaption>Fig. 11 · Contact locations and force vectors</figcaption>
+   </figure>
+   <div class="narrative">
+    <p>The gear and prism touch all three phalanges. The USB drive and tomato touch only the fingertip and the base of the finger.</p>
+    <div class="objects" role="group" aria-label="Compare steady grasp forces from Figure 11">
+     <button>Gear</button><button>Prism</button><button>USB drive</button><button>Tomato</button>
+    </div>
+    <div id="loads" aria-live="polite"></div>
+    <strong class="stat">94.6<span>%</span></strong>
+    <p class="annotation">Mean longitudinal localization accuracy across the four objects, compared with camera tracking.</p>
+    <button class="link" data-fig="10">Enlarge Figure 11 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="chapter" id="validation">
+ <div class="wrap">
+  <div class="validation-summary">
+   <div class="eyebrow">05 / Results</div>
+   <h2>Experimental validation<span>.</span></h2>
+   <p>Three samples per phalanx were tested against known contacts. Table I lists the force ranges for each axis.</p>
+   <a class="link" href="assets/phantac-calibration.svg" download>Download plots <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+  </div>
+  <div class="plot">
+   <div class="plot-top"><h3 id="metric" aria-live="polite">Mean contact-point error</h3>
+    <div class="toggles" role="group" aria-label="Error metric"><button aria-pressed="true">Position</button><button aria-pressed="false">Fx</button><button aria-pressed="false">Fy</button><button aria-pressed="false">Fz</button></div>
+   </div>
+   <div id="chart" role="group" aria-labelledby="metric"></div>
+  </div>
+ </div>
+</section>
+<section class="chapter" id="demos">
+ <div class="wrap">
+  <div class="eyebrow">06 / Demonstrations</div>
+  <h2>Touch in action<span>.</span></h2>
+  <div class="playlist">
+   <div><video id="movie" controls playsinline preload="none" src="assets/videos/video_s1.mp4" poster="assets/img/poster_s1.jpg" aria-label="S1. Temporal response during grasping"></video>
+    <p class="annotation" id="synopsis" aria-live="polite"></p></div>
+   <div id="tracks"></div>
+  </div>
+ </div>
+</section>
+<section class="chapter" id="resources">
+ <div class="wrap">
+  <div class="eyebrow">07 / Publication</div>
+  <div class="paper-heading">
+   <h2>Read the paper<span>.</span></h2>
+   <a class="link" href="assets/PhanTac_paper.pdf" target="_blank" rel="noopener">Open PDF <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+  <div class="reader" aria-label="PhanTac paper" role="region">
+   <div class="paper-tools">
+    <div class="page-controls">
+     <button id="page-prev" aria-label="Previous page" disabled>‹</button>
+     <label><input aria-label="Page number" id="page-number" type="number" min="1" max="11" value="1"> / <span id="page-total">11</span></label>
+     <button id="page-next" aria-label="Next page">›</button>
+    </div>
+    <div class="page-controls">
+     <button id="zoom-out" aria-label="Zoom out">−</button>
+     <button id="zoom-reset" aria-label="Fit page width" title="Fit width">100%</button>
+     <button id="zoom-in" aria-label="Zoom in">+</button>
+    </div>
+    <a class="paper-download" href="assets/PhanTac_paper.pdf" download aria-label="Download paper"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg><span>Download</span></a>
+   </div>
+   <div id="paper-scroll" tabindex="0" role="region" aria-label="Scroll through the 11-page paper. Use the left and right arrow keys to change pages.">
+    <div id="paper-pages"></div>
+   </div>
+  </div>
+  <details id="figures"><summary>Figures from the manuscript <small>01 – 12</small></summary><div id="gallery"></div></details>
+  <section id="bibtex" aria-labelledby="bib-heading">
+   <h3 id="bib-heading">BibTeX</h3>
+   <div class="bib-panel">
+    <button class="copy" type="button" aria-label="Copy BibTeX" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Copy</button>
+    <pre id="citation">@article{wang2026phantac,
+  title   = {PhanTac: A Fully Sensorized Anthropomorphic Finger with
+             Phalanx-level Distributed 3D Tactile Sensing},
+  author  = {Wang, Huijiang and Le Signor, Th{\'e}o and Zhang, Yu and
+             Lacroix, Gr{\'e}goire and Eom, Jaemin and Ettelt, Dirk and
+             Close, Ga{\"e}l and Hughes, Josie},
+  journal = {IEEE/ASME Transactions on Mechatronics},
+  year    = {2026},
+  note    = {Accepted}
+}</pre>
+   </div>
+  </section>
+  <section class="credits" aria-labelledby="ack-title">
+   <h3 id="ack-title">Acknowledgements</h3>
+   <p>Developed by the CREATE Lab at EPFL and Melexis Technologies SA with support from Innosuisse (grant 119.806 IP-ENG).</p>
+   <p>Accepted manuscript · © 2026 IEEE. Personal use is permitted. For other uses, please obtain permission from IEEE.</p>
+  </section>
+ </div>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#overview"><img src="assets/logos/PhanTac-B-dark.svg" alt="PhanTac"></a>
+ <div id="visitors" title="Visits to the public project page"><span>Visitors</span> <strong id="visitor-no">–</strong></div>
+ <button class="button primary" data-open="contact" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Contact</button>
+ <a class="to-top" href="#overview">Back to top <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></footer>
+<dialog id="bib" aria-labelledby="bibtitle"><h3 id="bibtitle">Cite PhanTac</h3><pre></pre><div class="actions"><button class="button primary copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Copy BibTeX</button><a class="button" href="assets/PhanTac.bib" download>Download .bib</a></div></dialog>
+<dialog id="contact" aria-labelledby="contact-title">
+ <h3 id="contact-title">Contact Huijiang Wang</h3>
+ <a href="mailto:hw567@cantab.ac.uk" class="direct-email">hw567@cantab.ac.uk</a>
+ <form id="contact-form" action="https://formsubmit.co/hw567@cantab.ac.uk" method="post">
+  <input type="hidden" name="_subject" value="PhanTac website enquiry">
+  <input type="hidden" name="_template" value="table">
+  <input type="text" tabindex="-1" name="_honey" autocomplete="off" hidden>
+  <label>Name<input name="name" required autocomplete="name" maxlength="100" pattern=".*\S.*"></label>
+  <label>Email<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
+  <label class="message-field">Message<textarea name="message" rows="5" maxlength="4000" required></textarea></label>
+  <div class="send-row"><p>FormSubmit forwards your message by email and retains it for 30 days.</p>
+   <button class="button primary" type="submit">Send message <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  </div>
+  <div id="delivery" role="status" aria-live="polite"></div>
+ </form>
+</dialog>
+<dialog id="viewer" aria-label="Media viewer"><h3></h3><div id="media"></div><div class="viewer-actions"></div></dialog>
+</body>
+</html>

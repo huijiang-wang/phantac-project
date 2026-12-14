@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 112" role="img" aria-label="PhanTac"><title>PhanTac</title>
+<g transform="translate(8 5) skewX(-10) translate(17 0)" fill="none" stroke="#040b14" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round">
+<path d="M1 102V9H51C83 9 83 55 51 55H20M98 0V102M98 61Q98 37 122 37H134Q156 37 156 59V102"/>
+<path d="M244 102V37H205C166 37 166 94 205 94H232M270 102V37H307Q332 37 332 62V102"/>
+<g stroke="#c73a64">
+<path d="M340 9H427M384 9V102M478 102V37H439C400 37 400 94 439 94H466"/>
+</g>
+<g stroke="#c73a64" stroke-width="16" fill="none" stroke-linecap="butt">
+<path d="M572 37H533C494 37 494 94 533 94H572"/>
+<g stroke-linecap="round" stroke-width="3.6">
+<path opacity=".66" d="M561 51H533C513 51 513 80 533 80H561"/>
+<path opacity=".48" d="M550 58.5H533C523 58.5 523 72.5 533 72.5H546"/>
+<g opacity=".68"><path d="M535 65.5H561"/><circle cx="563" cy="65.5" r="4.6" fill="#c73a64" stroke="none"/></g>
+</g></g>
+</g>
+</svg>
