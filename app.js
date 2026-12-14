@@ -170,7 +170,7 @@ visitors();
 // Keep the poster visible until the banner enters the viewport.
 const sign=$('#slogan'),banner=$('#slogan img'),play=$('#banner-play');
 if(banner && play){
- const poster=banner.src, animation=resource('assets/PhanTac-banner.gif');
+ const poster=banner.src, animation=resource('assets/PhanTac-banner.gif?v=geometric');
  let paused=reduce, visible=false;
  function update(){
   const running=visible&&!paused;
@@ -348,19 +348,12 @@ const svgElement=(tag,attrs,parent)=>{
  parent.append(el);return el;
 };
 for(const x of [203,367]){
- for(const sign of [-1,1]){
-  const y=139+sign*6.5;
-  const p=sign===-poleSign?'N':'S';
-  svgElement('rect',{x:x-26,y:y-6.3,width:52,height:12.6,rx:2,fill:p==='N'?'#af2b54':'#304e73'},$('#poles'));
-  svgElement('text',{x,y:y+3.8},$('#poles')).textContent=p;
- }
  for(const side of [-1,1]){
   const branch=svgElement('g',{transform:'translate('+x+' 139) scale('+side+' '+poleSign+')'},$('#flux'));
-  for(let j=0;j<4;j++){
-   const a=36+j*12,h=31+j*15,r=18-j*4;
+  for(let j=0;j<6;j++){
+   const a=33+j*8.5,h=28+j*9.5,r=20-j*3.2;
    svgElement('path',{opacity:1-.12*j,'stroke-width':1.5,
     d:'M'+r+' -13 C'+r+' '+(-h)+' '+a+' '+(-h)+' '+a+' 0 S'+r+' '+h+' '+r+' 13'},branch);
-   if(j===1||j===3)svgElement('polygon',{points:(a-4)+',-4 '+(a+4)+',-4 '+a+',5',fill:'var(--accent-light)',stroke:'none'},branch)
   }
  }
 }
@@ -381,7 +374,7 @@ function compress(n){
  $('#membrane').setAttribute('d',
   'M120 80 C175 80 230 '+top+' 285 '+top+' S395 80 450 80 V180 '+
   'C395 180 340 '+bottom+' 285 '+bottom+' S175 180 120 180Z');
- for(const id of ['#flux','#poles'])$(id).setAttribute('transform','translate(0 '+travel+')');
+ $('#flux').setAttribute('transform','translate(0 '+travel+')');
 }
 function demonstration(id,draw,period,description){
  const input=$(id),demo=input.closest('.demo'),stage=demo.querySelector('.demo-stage');
@@ -504,7 +497,7 @@ const lazy=new IntersectionObserver(async entries=>{
  if(!window.WebGLRenderingContext||!(test.getContext('webgl2')||test.getContext('webgl'))){fallback();return}
  try{
   await Promise.all([script('vendor/three.min.js'),script('assets/parts.js')]);
-  await script('model.js?v=field2');
+  await script('model.js?v=field3');
   if(!document.body.classList.contains('ready'))fallback();
  }catch{fallback()}
 },{rootMargin:'200px'});
