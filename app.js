@@ -1,13 +1,16 @@
 'use strict';
 (() => {
 const $=sel=>document.querySelector(sel), all=sel=>[...document.querySelectorAll(sel)];
+// The paper URL and the original project page share one set of assets.
+const siteRoot=new URL('.',document.currentScript.src);
+const resource=path=>new URL(path,siteRoot).href;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const select=(elements,index)=>elements.forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
 // B is the default in HTML. Only override it for alternative logo previews.
 const logo=new URLSearchParams(location.search).get('logo');
 if(logo==='A'||logo==='C'){
- for(const img of all('.brand img,h1 img'))img.src='assets/logos/PhanTac-'+logo+'-dark.svg';
+ for(const img of all('.brand img,h1 img'))img.src=resource('assets/logos/PhanTac-'+logo+'-dark.svg');
 }
 const menu=$('#menu'),nav=$('nav'), links=all('nav a');
 const sections=links.map(a=>$(a.hash));
@@ -48,7 +51,7 @@ clips.forEach(([key,title,desc],i)=>{
  btn.onclick=()=>{
   select([...tracks.children],i);
   const file=key==='s7'?'workspace':key;
-  movie.poster='assets/img/poster_'+file+'.jpg';movie.src='assets/videos/video_'+file+'.mp4';
+  movie.poster=resource('assets/img/poster_'+file+'.jpg');movie.src=resource('assets/videos/video_'+file+'.mp4');
   movie.setAttribute('aria-label',key.toUpperCase()+'. '+title);$('#synopsis').textContent=desc;
   movie.play().catch(()=>{});
   if(movie.getBoundingClientRect().top<$('header').offsetHeight)movie.scrollIntoView({block:'center',behavior:'instant'});
@@ -87,11 +90,16 @@ $('#contact').addEventListener('close',()=>{
 contactLink();
 all('[data-video]').forEach(b=>b.onclick=()=>{
  open(viewer);viewer.querySelector('h3').textContent='PhanTac overview';
- media.innerHTML='<video controls autoplay playsinline poster="assets/img/poster_overview.jpg" src="assets/videos/overview.mp4" aria-label="PhanTac overview film"></video>';
+ const player=document.createElement('video');
+ player.controls=player.autoplay=player.playsInline=true;
+ player.setAttribute('aria-label','PhanTac overview film');
+ player.poster=resource('assets/img/poster_overview.jpg');
+ player.src=resource('assets/videos/overview.mp4');
+ media.replaceChildren(player);
 });
 const figures=['concept','design','fabrication','pipeline','calibration','setup','regions','interference','temporal','directional','localization','rolling'];
 const titles=['Concept','Design and optimization','Fabrication','Sensing pipeline','Calibration','Experimental setup','Contact regions','External magnet distance','Temporal response','Normal and shear force','Localization and force vectors','Rolling and repeatability'];
-const image=i=>'assets/img/fig'+String(i+1).padStart(2,'0')+'_'+figures[i]+'.jpg';
+const image=i=>resource('assets/img/fig'+String(i+1).padStart(2,'0')+'_'+figures[i]+'.jpg');
 function show(i){
  fig=(i+figures.length)%figures.length;
  open(viewer);
@@ -229,7 +237,7 @@ function paperReader(){
   const img=new Image();
   img.loading='lazy';
   img.alt='PhanTac paper, page '+(i+1)+' of '+count;
-  img.src='assets/paper/'+(i+1)+'.jpg';
+  img.src=resource('assets/paper/'+(i+1)+'.jpg');
   sheet.append(img);
   pages.append(sheet);
   return sheet;
@@ -313,8 +321,8 @@ function paperReader(){
   near.disconnect();
   try{
    const lib=await import('./vendor/pdf.min.js');
-   lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.js',document.baseURI).href;
-   pdf=await lib.getDocument({url:$('.paper-download').href,wasmUrl:new URL('vendor/wasm/',document.baseURI).href,iccUrl:new URL('vendor/iccs/',document.baseURI).href,isEvalSupported:false}).promise;
+   lib.GlobalWorkerOptions.workerSrc=resource('vendor/pdf.worker.min.js');
+   pdf=await lib.getDocument({url:$('.paper-download').href,wasmUrl:resource('vendor/wasm/'),iccUrl:resource('vendor/iccs/'),isEvalSupported:false}).promise;
    visible.forEach(draw);
   }catch{/* The full local page renders remain available. */}
  },{rootMargin:'360px'});
@@ -509,7 +517,7 @@ function dust(){
 dust();addEventListener('resize',dust);
 function script(path){
  return new Promise((resolve,reject)=>{
-  const el=document.createElement('script');el.src=path;el.onload=resolve;el.onerror=reject;document.head.append(el);
+  const el=document.createElement('script');el.src=resource(path);el.onload=resolve;el.onerror=reject;document.head.append(el);
  });
 }
 const fallback=()=>{document.body.classList.add('static');$('#viewport').removeAttribute('tabindex')};
