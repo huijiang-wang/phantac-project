@@ -118,7 +118,8 @@ $('#bib pre').textContent=$('#citation').textContent;
 all('.copy').forEach(btn=>btn.onclick=async()=>{
  if(btn.disabled)return;
  btn.disabled=true;
- const target=btn.hasAttribute('data-email')?$('.direct-email'):$('#citation');
+ const person=btn.closest('.contact-person');
+ const target=person?person.querySelector('.direct-email'):$('#citation');
  const value=target.textContent,initial=btn.innerHTML;
  let copied=false;
  try{await navigator.clipboard.writeText(value);copied=true}
@@ -128,11 +129,17 @@ all('.copy').forEach(btn=>btn.onclick=async()=>{
   btn.parentNode.append(field);
   try{field.select();copied=document.execCommand('copy')}catch{}finally{field.remove()}
   if(!copied){
-   const pre=btn.hasAttribute('data-email')?target:btn.closest('dialog,.bib-panel').querySelector('pre');
+   const pre=person?target:btn.closest('dialog,.bib-panel').querySelector('pre');
    window.getSelection().selectAllChildren(pre);
   }
  }
- btn.textContent=copied?'Copied':'Selected';
+ if(person){
+  const status=$('.contact-status');
+  status.textContent=(copied?'Copied ':'Selected ')+value;
+  btn.innerHTML=copied?'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>':icon('mail');
+  btn.title=copied?'Copied':'Email selected';
+  setTimeout(()=>{btn.title='Copy email';if(status.textContent.endsWith(value))status.textContent=''},1800);
+ }else btn.textContent=copied?'Copied':'Selected';
  setTimeout(()=>{btn.innerHTML=initial;btn.disabled=false},1800);
 });
 
