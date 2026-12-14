@@ -80,12 +80,11 @@ viewer.onclose=()=>{media.replaceChildren();bar.replaceChildren();fig=-1};
 all('[data-open]').forEach(b=>b.onclick=()=>open($('#'+b.dataset.open)));
 function contactLink(){
  if(location.hash!=='#contact')return;
- $('footer').scrollIntoView({behavior:'instant',block:'end'});
  open($('#contact'));
 }
 addEventListener('hashchange',contactLink);
 $('#contact').addEventListener('close',()=>{
- if(location.hash==='#contact')history.replaceState(null,'',location.pathname+location.search+'#bibtex');
+ if(location.hash==='#contact')history.replaceState(null,'',location.pathname+location.search);
 });
 contactLink();
 all('[data-video]').forEach(b=>b.onclick=()=>{
@@ -119,7 +118,8 @@ $('#bib pre').textContent=$('#citation').textContent;
 all('.copy').forEach(btn=>btn.onclick=async()=>{
  if(btn.disabled)return;
  btn.disabled=true;
- const value=$('#citation').textContent,initial=btn.innerHTML;
+ const target=btn.hasAttribute('data-email')?$('.direct-email'):$('#citation');
+ const value=target.textContent,initial=btn.innerHTML;
  let copied=false;
  try{await navigator.clipboard.writeText(value);copied=true}
  catch{
@@ -128,7 +128,7 @@ all('.copy').forEach(btn=>btn.onclick=async()=>{
   btn.parentNode.append(field);
   try{field.select();copied=document.execCommand('copy')}catch{}finally{field.remove()}
   if(!copied){
-   const pre=btn.closest('dialog,.bib-panel').querySelector('pre');
+   const pre=btn.hasAttribute('data-email')?target:btn.closest('dialog,.bib-panel').querySelector('pre');
    window.getSelection().selectAllChildren(pre);
   }
  }
@@ -167,71 +167,27 @@ async function visitors(){
 }
 visitors();
 
-const sign=$('#slogan');
-if(!reduce && sign?.querySelector('.sign-fan')){
+// Keep the poster visible until the banner enters the viewport.
+const sign=$('#slogan'),banner=$('#slogan img'),play=$('#banner-play');
+if(banner && play){
+ const poster=banner.src, animation=resource('assets/PhanTac-banner.gif');
+ let paused=reduce, visible=false;
+ function update(){
+  const running=visible&&!paused;
+  const src=running?animation:poster;
+  if(banner.src!==src)banner.src=src;
+  sign.classList.toggle('paused',paused);
+  play.querySelector('span').textContent=paused?'Play':'Pause';
+  play.setAttribute('aria-label',(paused?'Play':'Pause')+' PhanTac animation');
+ }
+ play.hidden=false;
+ play.onclick=()=>{paused=!paused;update()};
  new IntersectionObserver(([entry])=>{
-  sign.classList.toggle('play',entry.isIntersecting);
- }).observe(sign);
+  visible=entry.isIntersecting&&entry.intersectionRatio>=.15;update()
+ },{threshold:.15}).observe(sign);
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{paused=e.matches;update()});
+ update();
 }
-
-const form=$('#contact-form'),delivery=$('#delivery'),send=form.querySelector('[type=submit]');
-const message=form.elements.namedItem('message');
-const emailLink=$('.direct-email');
-const recipient=emailLink.href;
-function mailDraft(){
- const sender=form.elements.namedItem('name').value;
- const reply=form.elements.namedItem('email').value;
- const body=message.value+'\n\n'+sender+'\n'+reply;
- emailLink.href=recipient+'?subject=PhanTac%20enquiry&body='+encodeURIComponent(body);
-}
-function offerDraft(reason){
- // A timeout may occur after the message was accepted. Never retry automatically.
- mailDraft();
- const draft=document.createElement('a');
- draft.href=emailLink.href;
- draft.textContent='Open email draft';
- delivery.replaceChildren(reason+' ',draft);
-}
-form.addEventListener('input',mailDraft);
-form.addEventListener('reset',()=>{emailLink.href=recipient});
-message.addEventListener('input',()=>message.setCustomValidity(''));
-form.addEventListener('submit',async event=>{
- event.preventDefault();
- if(send.disabled||form.elements.namedItem('_honey').value)return;
- if(!message.value.trim()){
-  message.setCustomValidity('Enter a message.');
-  message.reportValidity();return;
- }
- const data=new FormData(form);
- send.disabled=true;
- const fields=all('#contact-form label input, #contact-form textarea');
- fields.forEach(el=>el.readOnly=true);
- delivery.textContent='Sending…';
- const slow=setTimeout(()=>{delivery.textContent='Still waiting for confirmation. Your message is saved in this form.'},8000);
- try{
-  const url=form.action.replace('formsubmit.co/','formsubmit.co/ajax/');
-  const response=await fetch(url,{method:'POST',body:data,headers:{Accept:'application/json'},credentials:'omit',signal:AbortSignal.timeout(45000)});
-  if(response.status===524){
-   offerDraft('The form service timed out. Your message may already have arrived.');
-   return;
-  }
-  const result=await response.json();
-  if(/activat|confirm your email/i.test(result.message||'')){
-   offerDraft('The inbox is awaiting activation. You can send your message by email.');
-   return;
-  }
-  if(!response.ok||String(result.success)!=='true')throw new Error();
-  form.reset();
-  delivery.textContent='Thank you. Your message was submitted.';
- }catch{
-  offerDraft('Submission could not be confirmed. Your message may already have arrived.');
- }finally{
-  clearTimeout(slow);
-  send.disabled=false;
-  fields.forEach(el=>el.readOnly=false);
- }
-});
-form.addEventListener('input',()=>{if(!send.disabled)delivery.textContent=''});
 
 // Render the manuscript on demand. A local page image covers the initial load,
 // browsers without module workers, and the direct file:// preview.
@@ -244,7 +200,7 @@ function paperReader(){
   const img=new Image();
   img.loading='lazy';
   img.alt='PhanTac paper, page '+(i+1)+' of '+count;
-  img.src=resource('assets/paper/'+(i+1)+'.jpg');
+  img.src=resource('assets/paper/'+(i+1)+'.jpg?v=accepted2');
   sheet.append(img);
   pages.append(sheet);
   return sheet;
@@ -382,14 +338,30 @@ new ResizeObserver(()=>{
  const scale=diagram.getScreenCTM()?.a;
  if(scale>0)diagram.style.setProperty('--label-scale',1/scale);
 }).observe(diagram);
-// Build field paths once so the animated dashes stay continuous.
-const loops=[];
+// All magnets share one orientation. Both exterior branches run N to S.
+// Local +normal is outward from the silicone. The hero reads this convention too.
+const poleSign=1;
+document.documentElement.dataset.north=String(poleSign);
+const svgElement=(tag,attrs,parent)=>{
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ parent.append(el);return el;
+};
 for(const x of [203,367]){
- for(let j=0;j<6;j++){
-  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-  path.setAttribute('opacity',.83-j*.1);
-  $('#flux').append(path);
-  loops.push({x,j,path});
+ for(const sign of [-1,1]){
+  const y=139+sign*6.5;
+  const p=sign===-poleSign?'N':'S';
+  svgElement('rect',{x:x-26,y:y-6.3,width:52,height:12.6,rx:2,fill:p==='N'?'#af2b54':'#304e73'},$('#poles'));
+  svgElement('text',{x,y:y+3.8},$('#poles')).textContent=p;
+ }
+ for(const side of [-1,1]){
+  const branch=svgElement('g',{transform:'translate('+x+' 139) scale('+side+' '+poleSign+')'},$('#flux'));
+  for(let j=0;j<4;j++){
+   const a=36+j*12,h=31+j*15,r=18-j*4;
+   svgElement('path',{opacity:1-.12*j,'stroke-width':1.5,
+    d:'M'+r+' -13 C'+r+' '+(-h)+' '+a+' '+(-h)+' '+a+' 0 S'+r+' '+h+' '+r+' 13'},branch);
+   if(j===1||j===3)svgElement('polygon',{points:(a-4)+',-4 '+(a+4)+',-4 '+a+',5',fill:'var(--accent-light)',stroke:'none'},branch)
+  }
  }
 }
 // Both skin surfaces use mirrored cubics with equally spaced x controls.
@@ -409,10 +381,7 @@ function compress(n){
  $('#membrane').setAttribute('d',
   'M120 80 C175 80 230 '+top+' 285 '+top+' S395 80 450 80 V180 '+
   'C395 180 340 '+bottom+' 285 '+bottom+' S175 180 120 180Z');
- for(const {x,j,path} of loops){
-  const a=26+j*14,b=139+travel,h=47+j*14;
-  path.setAttribute('d',`M${x} ${b-12} c${-a} ${-h} ${-a} ${h} 0 24 c${a} ${h} ${a} ${-h} 0 -24Z`);
- }
+ for(const id of ['#flux','#poles'])$(id).setAttribute('transform','translate(0 '+travel+')');
 }
 function demonstration(id,draw,period,description){
  const input=$(id),demo=input.closest('.demo'),stage=demo.querySelector('.demo-stage');
@@ -535,7 +504,7 @@ const lazy=new IntersectionObserver(async entries=>{
  if(!window.WebGLRenderingContext||!(test.getContext('webgl2')||test.getContext('webgl'))){fallback();return}
  try{
   await Promise.all([script('vendor/three.min.js'),script('assets/parts.js')]);
-  await script('model.js');
+  await script('model.js?v=field2');
   if(!document.body.classList.contains('ready'))fallback();
  }catch{fallback()}
 },{rootMargin:'200px'});

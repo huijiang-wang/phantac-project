@@ -218,7 +218,7 @@ function chooseMode(i){
  modes.classList.add('tried');
  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
  state.mode=i;state.dirty=true;
- $('.hint span').textContent=['Touch the finger','Drag to move the force vector','Touch to move the contact point'][i];
+ $('.hint span').textContent=['Touch the finger','Drag to move the force vector','External field lines run from N to S'][i];
 }
 buttons.forEach((btn,i)=>{
  btn.onclick=()=>chooseMode(i);
@@ -294,31 +294,48 @@ const rings=[10,19,29,43,59].map((r,i)=>node('ellipse',{rx:r,ry:r*.68,transform:
 node('circle',{r:4.4,fill:'#fff'},halo);
 const field=node('g',{fill:'none',stroke:'#ff6996','stroke-width':1.2});
 const loops=[];
-for(const [i,part] of data.entries()){
- const sides=new Map();
- part.magnets.forEach(m=>{
-  const key=m.slice(3).join();
-  if(!sides.has(key))sides.set(key,[]);
-  sides.get(key).push(m)
- });
- for(const mags of sides.values()){
-  const axis=new V(...mags[0].slice(3)).normalize();
-  if(axis.x<-.2)continue;
-  const c=mags.reduce((v,m)=>v.add(new V(...m)),new V()).multiplyScalar(.25);
-  const a=new V(0,1,0);if(axis.y>.8)a.set(1,0,0);
-  const b=axis.clone().cross(a);
-  for(let j=0;j<12;j++){
-   const t=j*Math.PI/6;
-   const direction=a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b,Math.sin(t));
-   const curve=[];
-   for(let k=0;k<=48;k++){
-    const ang=k/48*Math.PI*2;
-    const p=c.clone().addScaledVector(direction,6*(1-Math.cos(ang))).addScaledVector(axis,8*Math.sin(ang));
-    curve.push(p);
+const poleSign=Number(document.documentElement.dataset.north)||1;
+// Trace the combined field of each group of four parallel point dipoles.
+// Normalized midpoint integration samples the exterior from north to south.
+function traceUnit(i,magnets){
+ const centers=magnets.map(m=>new V(...m));
+ const axis=new V(...magnets[0].slice(3)).normalize().multiplyScalar(poleSign);
+ const center=centers.reduce((sum,v)=>sum.add(v),new V()).multiplyScalar(1/centers.length);
+ function direction(p){
+  const B=new V();
+  for(const origin of centers){
+   const r=p.clone().sub(origin), r2=r.lengthSq();
+   B.addScaledVector(r.multiplyScalar(3*axis.dot(r)/r2).sub(axis),r2**-1.5);
+  }
+  return B.normalize();
+ }
+ for(const origin of centers){
+  const radial=origin.clone().sub(center);
+  radial.addScaledVector(axis,-radial.dot(axis)).normalize();
+  for(const phi of [-.79,0,.79]){
+   const start=origin.clone().addScaledVector(axis,.5).addScaledVector(radial.clone().applyAxisAngle(axis,phi),phi===0 ? .12 : .19);
+   const p=start.clone(),curve=[start];
+   for(let k=0;k<300;k++){
+    const step=Math.min(.45,...centers.map(o=>.14*o.distanceTo(p)));
+    const mid=p.clone().addScaledVector(direction(p),step/2);
+    p.addScaledVector(direction(mid),step);
+    curve.push(p.clone());
+    if(centers.some(o=>p.distanceTo(o)<.52&&p.clone().sub(o).dot(axis)<0))break;
    }
-   loops.push({i,curve,path:node('path',{opacity:.75,'stroke-dasharray':'3 2'},field)})
+   if(curve.length>=301||curve.length<9)continue;
+   const opacity=(magnets[0][3]<-.2 ? .28 : 1)*(phi===0 ? .96 : .64);
+   loops.push({i,curve:curve.filter((_,k)=>k%2===0||k===curve.length-1),path:node('path',{opacity,'stroke-dasharray':'4 3'},field)})
   }
  }
+}
+for(const [i,part] of data.entries()){
+ const units=new Map();
+ for(const magnet of part.magnets){
+  const key=magnet.slice(3).join();
+  if(!units.has(key))units.set(key,[]);
+  units.get(key).push(magnet);
+ }
+ for(const unit of units.values())traceUnit(i,unit);
 }
 const vectors=node('g');
 const vector=['#ff7ca2','#f4d0ac','#fff8fa'].map((color,i)=>{
@@ -330,7 +347,7 @@ const projection=node('path',{fill:'none','stroke-dasharray':'4 4',stroke:'#ffed
 let force=0;
 function drawOverlay(point,t,step){
  const w=view.clientWidth,h=view.clientHeight,scale=Math.min(w/770,h/550),small=w<500;
- const [x,y]=project(point),showForce=state.mode===1||state.hover;
+ const [x,y]=project(point),showForce=state.mode===1||(state.hover&&state.mode!==2);
  label.forEach(({g,text,line},i)=>{
   const p=project([pos(0,5,1,2),pos(1,5,-9,3),pos(2,5,-17,4)][i]);
   move(g,...p);
@@ -349,14 +366,15 @@ function drawOverlay(point,t,step){
  guides.style.opacity=showForce||state.mode===2?0:1;
  triad.setAttribute('transform',`translate(${w*.2},${h*.81}) scale(${Math.min(1,s)})`);
  triad.style.opacity=showForce||small?0:.85;
+ halo.style.opacity=state.mode===2?(state.hover ? .6 : 0):1;
  halo.setAttribute('transform',`translate(${x},${y}) scale(${s})`);
  rings.forEach((r,i)=>r.setAttribute('opacity',(.93-i*.17)+.06*Math.sin(t*2-i*.8)));
  spots.forEach((g,i)=>{
   move(g,...project([pos(0,8,4,8),pos(1,7,-8,8),pos(2,7,-14,8)][i]));
-  g.style.opacity=i===state.part||state.mode===1?0:.85;
+  g.style.opacity=i===state.part||state.mode!==0?0:.85;
  });
  if(state.field>.01){
-  field.setAttribute('stroke-dashoffset',-t*7);
+  field.setAttribute('stroke-dashoffset',reduced.matches?0:-performance.now()*.016);
   for(const {i,path,curve} of loops){
    path.setAttribute('d','M'+curve.map(p=>project(pos(i,p.x,p.y,p.z)).map(v=>v.toFixed(1)).join(' ')).join('L'))
   }
@@ -419,7 +437,8 @@ function render(now){
  root.updateMatrixWorld();
  const point=pos(state.part,...state.point.toArray());
  hero.mats.forEach(m=>{
-  m.uniforms.hit.value.copy(point);
+  if(state.mode===2&&!state.hover)m.uniforms.hit.value.set(0,0,999);
+  else m.uniforms.hit.value.copy(point);
   m.uniforms.field.value=state.field;
   m.uniforms.fade.value=1-.5*state.field;
  });
