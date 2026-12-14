@@ -444,6 +444,8 @@ footer.wrap{display:grid;grid-template-columns:1fr auto auto auto;gap:clamp(24px
 #visitor-no,.direct-email{color:var(--accent-light)}
 #visitor-no{font-variant-numeric:tabular-nums}
 footer .button{height:40px}
+#slogan{grid-column:1/-1;text-align:center;font-size:var(--heading);font-weight:600;line-height:1.2;letter-spacing:-.04em;text-wrap:balance}
+#slogan em{color:var(--accent)}
 #contact{width:min(580px,94vw);padding:32px;background:#09182b;border-color:var(--track)}
 #contact-title{line-height:1.35}
 .direct-email{margin:7px 0 23px;width:fit-content}
