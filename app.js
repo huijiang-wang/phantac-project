@@ -170,7 +170,7 @@ visitors();
 // Keep the poster visible until the banner enters the viewport.
 const sign=$('#slogan'),banner=$('#slogan img'),play=$('#banner-play');
 if(banner && play){
- const poster=banner.src, animation=resource('assets/PhanTac-banner.gif?v=34325b2b80');
+ const poster=banner.src, animation=resource('assets/PhanTac-banner.gif?v=55043761d4');
  let paused=reduce, visible=false;
  function update(){
   const running=visible&&!paused;
