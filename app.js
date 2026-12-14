@@ -167,6 +167,13 @@ async function visitors(){
 }
 visitors();
 
+const sign=$('#slogan');
+if(!reduce && sign?.querySelector('.sign-fan')){
+ new IntersectionObserver(([entry])=>{
+  sign.classList.toggle('play',entry.isIntersecting);
+ }).observe(sign);
+}
+
 const form=$('#contact-form'),delivery=$('#delivery'),send=form.querySelector('[type=submit]');
 const message=form.elements.namedItem('message');
 const emailLink=$('.direct-email');

@@ -438,14 +438,41 @@ h1 img{width:3.7em;max-width:98%;height:1.04em;object-fit:contain;object-positio
 .bib-panel pre{margin:0;border-radius:9px;border:1px solid var(--line);padding:23px 115px 23px 25px;line-height:1.58;background:#09182b;color:#dce6f6;tab-size:2}
 .bib-panel .copy{display:flex;align-items:center;justify-content:center;gap:8px;position:absolute;top:0;right:0;background:var(--accent);padding:0 16px;height:40px;min-width:97px;color:white;font-weight:600;border-radius:0 9px 0 9px}
 .bib-panel .copy:hover{background:#ad2e55}
-footer.wrap{display:grid;grid-template-columns:1fr auto auto auto;gap:clamp(24px,4vw,68px);padding:32px 0 38px}
+footer.wrap{display:grid;grid-template-columns:1fr auto auto;gap:clamp(24px,4vw,68px);padding:32px 0 38px}
 #visitors,.to-top,.direct-email{display:flex;align-items:center;gap:10px}
 #visitors{color:var(--sub)}
 #visitor-no,.direct-email{color:var(--accent-light)}
 #visitor-no{font-variant-numeric:tabular-nums}
 footer .button{height:40px}
-#slogan{grid-column:1/-1;text-align:center;font-size:var(--heading);font-weight:600;line-height:1.2;letter-spacing:-.04em;text-wrap:balance}
-#slogan em{color:var(--accent)}
+#slogan{grid-column:1/-1;display:flex;align-items:center;justify-self:center;width:min(94%,920px);gap:2%;padding:12px 0 32px}
+.sign-lead{display:flex;align-items:center;justify-content:space-between;width:49%;font:italic 600 var(--heading)/1 var(--ui);letter-spacing:-.06em;color:var(--sub)}
+.sign-lead a{width:86%;transform-origin:50% 70%}
+.sign-lead img{width:100%}
+#slogan em{width:49%;position:relative;color:var(--accent);transform:rotate(-5deg);transform-origin:30% 50%}
+#slogan em span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#slogan svg{width:100%;display:block;overflow:visible}
+.sign-fan,.sign-tastic,.sign-star,.sign-rays{transform-box:fill-box;transform-origin:50% 85%}
+.sign-star{transform-origin:center}
+.sign-stroke{transform-box:fill-box}
+@media(prefers-reduced-motion:no-preference){
+ #slogan.play .sign-lead a{animation:sign-pop .52s backwards}
+ #slogan.play .sign-fan{animation:sign-pop .48s .24s backwards}
+ #slogan.play .sign-tastic{animation:sign-pop .48s .39s backwards}
+ #slogan.play .sign-stroke{animation:sign-swipe .42s .68s backwards}
+ #slogan.play .sign-star{animation:sign-twinkle .52s .76s backwards}
+ #slogan.play .sign-rays{animation:sign-pop .4s .95s backwards}
+ @keyframes sign-pop{
+  0%{opacity:0;transform:translateY(10px) scale(.84) rotate(-4deg)}
+  60%{opacity:1;transform:translateY(-2px) scale(1.04) rotate(1deg)}
+  100%{opacity:1;transform:none}
+ }
+ @keyframes sign-swipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+ @keyframes sign-twinkle{
+  0%{transform:rotate(-110deg) scale(0)}
+  65%{transform:rotate(8deg) scale(1.35)}
+  100%{transform:none}
+ }
+}
 #contact{width:min(580px,94vw);padding:32px;background:#09182b;border-color:var(--track)}
 #contact-title{line-height:1.35}
 .direct-email{margin:7px 0 23px;width:fit-content}
@@ -473,9 +500,11 @@ footer .button{height:40px}
  .plot-top{padding-bottom:12px}
 }
 @media(max-width:760px){
- footer.wrap{grid-template-columns:1fr auto;gap:22px}
- #visitors{justify-self:end}
- footer .button{justify-self:start}
+ footer.wrap{gap:22px 14px}
+ #slogan{flex-direction:column;gap:16px;width:min(90%,395px);padding:24px 0 0}
+ .sign-lead{width:85%;margin-right:11%}
+ #slogan em{width:94%;margin-left:6%}
+ .sign-lead a{width:83%}
  .to-top{justify-self:end}
  .bib-panel pre{padding:54px 15px 18px}
 }
@@ -504,8 +533,9 @@ footer .button{height:40px}
  footer.wrap .button{padding:0 15px}
  .send-row .button{padding-inline:16px}
 }
-@media(max-width:365px){
- footer.wrap{column-gap:10px}
+@media(max-width:394px){
+ footer.wrap{grid-template-columns:1fr auto;column-gap:10px}
+ .to-top{grid-column:1/-1;justify-self:center}
  #visitors{gap:5px}
 }
 
