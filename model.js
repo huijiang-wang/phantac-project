@@ -293,37 +293,57 @@ node('circle',{r:52,fill:'url(#glow)'},halo);
 const rings=[10,19,29,43,59].map((r,i)=>node('ellipse',{rx:r,ry:r*.68,transform:'rotate(-34)',stroke:'#ff9ebc',fill:'none','stroke-width':i===0?1.7:.95,opacity:.94-i*.18},halo));
 node('circle',{r:4.4,fill:'#fff'},halo);
 const field=node('g',{fill:'none',stroke:'#ff6996','stroke-width':1.2});
-const loops=[];
+// Each magnet has its own field, even when its normal faces away from the camera.
+// The group centre only orients the longer outer arcs and shorter inner arcs.
 const poleSign=Number(document.documentElement.dataset.north)||1;
-// Restore the large loop envelope for each visible group of four magnets.
-// At angle zero the tangent follows the group's outward normal for poleSign=+1.
-// Positive path travel leaves the north face and returns through the south face.
+const projections=hero.groups.map(()=>new T.Matrix4());
+const viewProjection=new T.Matrix4(), projected=new V();
+const loops=[];
 for(const [i,part] of data.entries()){
- const sides=new Map();
- part.magnets.forEach(m=>{
-  const key=m.slice(3).join();
-  if(!sides.has(key))sides.set(key,[]);
-  sides.get(key).push(m)
- });
- for(const mags of sides.values()){
-  const axis=new V(...mags[0].slice(3)).normalize();
-  if(axis.x<-.2)continue;
-  axis.multiplyScalar(poleSign);
-  const c=mags.reduce((v,m)=>v.add(new V(...m)),new V()).multiplyScalar(1/mags.length);
-  const a=new V(0,1,0);if(Math.abs(axis.y)>.8)a.set(1,0,0);
-  a.addScaledVector(axis,-axis.dot(a)).normalize();
-  const b=axis.clone().cross(a);
-  for(let j=0;j<12;j++){
-   const t=j*Math.PI/6;
-   const direction=a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b,Math.sin(t));
-   const curve=[];
-   for(let k=0;k<=48;k++){
-    const ang=k/48*Math.PI*2;
-    const p=c.clone().addScaledVector(direction,6*(1-Math.cos(ang))).addScaledVector(axis,8*Math.sin(ang));
-    curve.push(p);
-   }
-   loops.push({i,curve,path:node('path',{opacity:.75,'stroke-dasharray':'3 2'},field)})
+ const centers=new Map();
+ for(const magnet of part.magnets){
+  const key=magnet.slice(3).join();
+  if(!centers.has(key))centers.set(key,{sum:new V(),count:0});
+  const group=centers.get(key);
+  group.sum.add(new V(...magnet));group.count++;
+ }
+ for(const [id,magnet] of part.magnets.entries()){
+  const group=centers.get(magnet.slice(3).join());
+  const origin=new V(...magnet),north=new V(...magnet.slice(3)).normalize().multiplyScalar(poleSign);
+  const outward=origin.clone().addScaledVector(group.sum,-1/group.count);
+  outward.addScaledVector(north,-outward.dot(north)).normalize();
+  const layer=node('g',{'data-phalanx':names[i],'data-magnet':id},field);
+  for(let j=0;j<6;j++){
+   const radial=outward.clone().applyAxisAngle(north,j*Math.PI/3);
+   const outer=j<2||j===5;
+   const reach=outer?(j===0?8.7:9.5):2.45, height=outer?7.8:2.8;
+   // Four cubic arcs leave the north face and end at the south face.
+   const r=reach/2,k=.55228475;
+   const at=(x,z)=>origin.clone().addScaledVector(radial,x).addScaledVector(north,z);
+   const points=[at(0,.5),
+    at(0,k*height),at(r*(1-k),height),at(r,height),
+    at(r*(1+k),height),at(reach,k*height),at(reach,0),
+    at(reach,-k*height),at(r*(1+k),-height),at(r,-height),
+    at(r*(1-k),-height),at(0,-k*height),at(0,-.5)];
+   const path=node('path',{opacity:outer ? .76 : .52,'stroke-dasharray':'3 2'},layer);
+   loops.push({i,points,path});
   }
+ }
+}
+function drawFields(w,h){
+ // Project the control points once per frame, without recomputing the world
+ // transform or measuring layout for every sample on every curve.
+ viewProjection.multiplyMatrices(hero.camera.projectionMatrix,hero.camera.matrixWorldInverse);
+ projections.forEach((matrix,i)=>matrix.multiplyMatrices(viewProjection,hero.groups[i].frame.matrixWorld));
+ field.setAttribute('stroke-width',w<500 ? .85 : 1.2);
+ field.setAttribute('stroke-dashoffset',reduced.matches?0:-performance.now()*.007);
+ for(const {i,points,path} of loops){
+  let d='';
+  for(let n=0;n<points.length;n++){
+   projected.copy(points[n]).applyMatrix4(projections[i]);
+   d+=(n===0?'M':n===1?'C':' ')+((1+projected.x)*w*.5).toFixed(2)+' '+((1-projected.y)*h*.5).toFixed(2);
+  }
+  path.setAttribute('d',d);
  }
 }
 const vectors=node('g');
@@ -362,12 +382,7 @@ function drawOverlay(point,t,step){
   move(g,...project([pos(0,8,4,8),pos(1,7,-8,8),pos(2,7,-14,8)][i]));
   g.style.opacity=i===state.part||state.mode!==0?0:.85;
  });
- if(state.field>.01){
-  field.setAttribute('stroke-dashoffset',reduced.matches?0:-performance.now()*.007);
-  for(const {i,path,curve} of loops){
-   path.setAttribute('d','M'+curve.map(p=>project(pos(i,p.x,p.y,p.z)).map(v=>v.toFixed(1)).join(' ')).join('L'))
-  }
- }
+ if(state.field>.01)drawFields(w,h);
  field.style.opacity=state.field;
  force+=((showForce?1:0)-force)*step;
  vectors.style.opacity=force;
