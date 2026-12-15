@@ -82,7 +82,7 @@ const fragmentShader = `
  col+=noise*.026;
  gl_FragColor=vec4(col,min(1.,alpha));
  }`;
-const state={mode:0,field:0,scroll:0,explode:0,hover:false,part:0,point:new V(),normal:new V(),time:0,animate:true};
+const state={magnetic:false,field:0,scroll:0,explode:0,hover:false,part:0,point:new V(),normal:new V(),time:0,animate:true};
 const material=(kind)=>new T.ShaderMaterial({
  uniforms:{kind:{value:kind},hit:{value:new V(0,0,999)},field:{value:0},fade:{value:1}},
  vertexShader,fragmentShader,transparent:kind>=4,depthWrite:true
@@ -217,15 +217,15 @@ let slide=null;
 function chooseMode(i){
  modes.classList.add('tried');
  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
- state.mode=i;state.dirty=true;
- $('.hint span').textContent=['Touch the finger','Drag to move the force vector','Touch to move the contact point'][i];
+ state.magnetic=i===1;state.dirty=true;
+ $('.hint span').textContent=state.magnetic?'Touch to move the contact point':'Drag on the finger to move the force vector';
 }
 buttons.forEach((btn,i)=>{
  btn.onclick=()=>chooseMode(i);
  btn.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
   e.preventDefault();
-  const next=(i+(e.key==='ArrowRight'?1:2))%3;
+  const next=(i+buttons.length+(e.key==='ArrowRight'?1:-1))%buttons.length;
   chooseMode(next);buttons[next].focus();
  };
 });
@@ -240,7 +240,8 @@ modes.addEventListener('pointermove',e=>{
  }
  if(slide.active){
   const idx=buttons.findIndex(btn=>btn.getBoundingClientRect().right>e.clientX);
-  if(idx!==state.mode)chooseMode(idx<0?2:idx);
+  const next=idx<0?buttons.length-1:idx;
+  if(buttons[next].getAttribute('aria-pressed')!=='true')chooseMode(next);
  }
 });
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
@@ -356,7 +357,7 @@ const projection=node('path',{fill:'none','stroke-dasharray':'4 4',stroke:'#ffed
 let force=0;
 function drawOverlay(point,t,step){
  const w=view.clientWidth,h=view.clientHeight,scale=Math.min(w/770,h/550),small=w<500;
- const [x,y]=project(point),showForce=state.mode===1||(state.hover&&state.mode!==2);
+ const [x,y]=project(point),showLabels=!state.hover&&!state.magnetic;
  label.forEach(({g,text,line},i)=>{
   const p=project([pos(0,5,1,2),pos(1,5,-9,3),pos(2,5,-17,4)][i]);
   move(g,...p);
@@ -368,23 +369,23 @@ function drawOverlay(point,t,step){
   dx=i===2?anchor+length:anchor;
   line.setAttribute('d',`M0 0 L${dx} ${dy} h${i===2?-length:length}`);
   text.setAttribute('x',anchor);text.setAttribute('y',dy-8);
-  g.style.opacity=(showForce||state.mode===2)?0:1;
+  g.style.opacity=showLabels?1:0;
  });
  const s=Math.max(.5,scale);
  guides.setAttribute('transform',`translate(${x},${y}) scale(${s})`);
- guides.style.opacity=showForce||state.mode===2?0:1;
+ guides.style.opacity=showLabels ? .65 : 0;
  triad.setAttribute('transform',`translate(${w*.2},${h*.81}) scale(${Math.min(1,s)})`);
- triad.style.opacity=showForce||small?0:.85;
- halo.style.opacity=state.mode===2?(state.hover ? .6 : 0):1;
+ triad.style.opacity=state.hover||small?0:.85;
+ halo.style.opacity=state.magnetic?(state.hover ? .6 : 0):1;
  halo.setAttribute('transform',`translate(${x},${y}) scale(${s})`);
  rings.forEach((r,i)=>r.setAttribute('opacity',(.93-i*.17)+.06*Math.sin(t*2-i*.8)));
  spots.forEach((g,i)=>{
   move(g,...project([pos(0,8,4,8),pos(1,7,-8,8),pos(2,7,-14,8)][i]));
-  g.style.opacity=i===state.part||state.mode!==0?0:.85;
+  g.style.opacity=i===state.part||state.magnetic?0:.85;
  });
  if(state.field>.01)drawFields(w,h);
  field.style.opacity=state.field;
- force+=((showForce?1:0)-force)*step;
+ force+=((state.magnetic?0:1)-force)*step;
  vectors.style.opacity=force;
  if(force>.01){
   const f=hero.groups[state.part].frame;
@@ -409,7 +410,7 @@ function drawOverlay(point,t,step){
    const [u,v]=[[ax,ay],[bx,by],[ax+bx,ay+by]][i];
    line.setAttribute('d',`M0 0L${u} ${v}`);
    head.setAttribute('d','M0 0l-12 -4 2 4-2 4Z');head.setAttribute('transform',`translate(${u},${v}) rotate(${Math.atan2(v,u)*180/Math.PI}) scale(${Math.min(1,.8*s+.3)})`);
-   text.setAttribute('text-anchor','middle');text.setAttribute('x',Math.max(-x+24,Math.min(w-x-24,u)));text.setAttribute('y',v+(v>=0?16:-9));
+   text.setAttribute('text-anchor','middle');text.setAttribute('x',Math.max(-x+24,Math.min(w-x-24,u)));text.setAttribute('y',v+(v>12?17:-10));
   });
  }
  note.hidden=!state.hover;
@@ -432,7 +433,7 @@ function render(now){
  if(showCut&&state.dirty)drawCut();
  state.dirty=false;
  if(!visible)return;
- state.field+=((state.mode===2?1:0)-state.field)*step;
+ state.field+=((state.magnetic?1:0)-state.field)*step;
  const g=hero.groups,root=hero.root;
  g[0].pivot.rotation.x=.43+.21*state.scroll;
  g[2].pivot.rotation.x=-.28-.12*state.scroll;
@@ -441,7 +442,7 @@ function render(now){
  root.updateMatrixWorld();
  const point=pos(state.part,...state.point.toArray());
  hero.mats.forEach(m=>{
-  if(state.mode===2&&!state.hover)m.uniforms.hit.value.set(0,0,999);
+  if(state.magnetic&&!state.hover)m.uniforms.hit.value.set(0,0,999);
   else m.uniforms.hit.value.copy(point);
   m.uniforms.field.value=state.field;
   m.uniforms.fade.value=1-.5*state.field;

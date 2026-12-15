@@ -11,16 +11,15 @@
 <link rel="canonical" href="https://huijiang-wang.github.io/phantac/">
 <link rel="icon" href="assets/mark.svg">
 
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=9b0fadd15e">
 <script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
-<script defer src="app.js?v=0719d55e01"></script>
+<script defer src="app.js?v=34410bebf1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7z M14 2v6h5 M8.5 12h7 M8.5 16h5"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
 <symbol id="i-cite" viewBox="0 0 24 24"><path d="M10 6H4v7h4q0 4-4 5M20 6h-6v7h4q0 4-4 5"/></symbol>
-<symbol id="i-loc" viewBox="0 0 24 24"><path d="M12 1v5m0 12v5M1 12h5m12 0h5 M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></symbol>
 <symbol id="i-force" viewBox="0 0 24 24"><path d="M12 13V2m-3 3 3-3 3 3 M12 13l10 5m-1-4 1 4-4 1M12 13 2 18m1-4-1 4 4 1"/></symbol>
 <symbol id="i-mag" viewBox="0 0 24 24"><path d="M2 6c5-6 15 6 20 0M2 12c5-6 15 6 20 0M2 18c5-6 15 6 20 0"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 2v19M5 14l7 7 7-7"/></symbol>
@@ -48,7 +47,6 @@
  <div class="aura"></div><canvas id="dust" aria-hidden="true"></canvas><div class="grid"></div>
  <div class="frame intro">
   <div class="heading">
-   <div class="eyebrow">IEEE/ASME Transactions on Mechatronics <span>·</span> 2026</div>
    <h1><img src="assets/logos/PhanTac-B-dark.svg" alt="PhanTac"></h1>
    <p class="tagline">A Fully Sensorized Anthropomorphic Finger with Phalanx&#8209;level Distributed 3D Tactile Sensing</p>
   </div>
@@ -68,8 +66,7 @@
    </div>
    <div class="console">
     <div class="modes" role="group" aria-label="Visualization mode">
-    <button aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-loc"/></svg>Contact Location</button>
-    <button aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-force"/></svg>3D Force</button>
+    <button aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-force"/></svg>3D Force &amp; Location</button>
     <button aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-mag"/></svg>Magnetic Field</button>
     </div>
     <p class="hint"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg><span>Tap or slide to switch modes</span></p>
@@ -93,7 +90,6 @@
    <div class="layers" role="group" aria-label="Reveal assembly layers">
     <button aria-pressed="false">Skin</button><button aria-pressed="false">Magnets</button><button aria-pressed="false">Sensors</button><button aria-pressed="true">Skeleton</button>
    </div>
-   <p id="layers-desc">The printed bones carry the sensors in recessed seats. Internal channels route the actuation tendons.</p>
    <button class="link" data-fig="1">View original design figure <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
   </article>
   <article id="mechanism" class="diagram demo">
@@ -121,7 +117,6 @@
     <label for="load">Compressed</label>
    </div>
    <div class="drag-guide"><span aria-hidden="true">↔</span> Drag to compress the skin</div>
-   <p class="pipeline">A neural network converts the Hall sensor’s magnetic field readings into a 3D contact position and force for each phalanx.</p>
    <button class="link" data-fig="3">See the sensing pipeline <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
   </article>
  </div>
@@ -129,7 +124,7 @@
 <section class="chapter" id="demos">
  <div class="wrap">
   <div class="eyebrow">03 / Demonstrations</div>
-  <h2>Touch in action<span>.</span></h2>
+  <h2>Real-world experimentation<span>.</span></h2>
   <div class="playlist">
    <div><video id="movie" controls playsinline preload="none" src="assets/videos/video_s1.mp4" poster="assets/img/poster_s1.jpg" aria-label="S1. Temporal response during grasping"></video>
     <p class="annotation" id="synopsis" aria-live="polite"></p></div>
@@ -141,7 +136,7 @@
  <div class="wrap">
   <div class="eyebrow">04 / Publication</div>
   <div class="paper-heading">
-   <h2>Read the paper<span>.</span></h2>
+   <h2>Paper accepted by IEEE/ASME Transactions on Mechatronics<span>.</span></h2>
    <a class="link" href="assets/PhanTac_paper.pdf" target="_blank" rel="noopener">Open PDF <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
   <div class="reader" aria-label="PhanTac paper" role="region">

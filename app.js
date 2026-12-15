@@ -328,18 +328,12 @@ if($('#chart[data-samples]')){
 }
 
 // Illustrations have independent clocks. Scrubbing one never freezes the other.
-const notes=[
- 'A final layer of soft silicone seals the magnets inside each phalanx.',
- 'Pockets in the silicone subskin locate four samarium cobalt magnets around each sensing unit.',
- 'Flexible printed circuit boards wrap the Hall sensors around the rigid bones.',
- $('#layers-desc').textContent
-];
 const layers=all('.layers button');
 let lastLayer=-1;
 function expand(n){
  const k=Math.round(n*.03);
  if(k!==lastLayer){
-  lastLayer=k;select(layers,k);$('#layers-desc').textContent=notes[k];
+  lastLayer=k;select(layers,k);
  }
  dispatchEvent(new CustomEvent('expand',{detail:n/100}));
 }
@@ -508,7 +502,7 @@ const lazy=new IntersectionObserver(async entries=>{
  if(!window.WebGLRenderingContext||!(test.getContext('webgl2')||test.getContext('webgl'))){fallback();return}
  try{
   await Promise.all([script('vendor/three.min.js'),script('assets/parts.js')]);
-  await script('model.js?v=all32');
+  await script('model.js?v=77ae771ba3');
   if(!document.body.classList.contains('ready'))fallback();
  }catch{fallback()}
 },{rootMargin:'200px'});
