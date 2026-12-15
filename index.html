@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=0719d55e01"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7z M14 2v6h5 M8.5 12h7 M8.5 16h5"/></symbol>
@@ -37,7 +37,7 @@
  <div class="frame top">
   <a class="brand" href="#overview"><img src="assets/logos/PhanTac-B-dark.svg" alt="PhanTac"></a>
   <nav id="nav" aria-label="Main">
-   <a href="#overview" aria-current="location">Overview</a><a href="#design">Sensing</a><a href="#experiments">Experiments</a><a href="#demos">Demos</a><a href="#resources">Resources</a><button type="button" data-open="contact" aria-haspopup="dialog" aria-controls="contact">Contact</button>
+   <a href="#overview" aria-current="location">Overview</a><a href="#design">Sensing</a><a href="#demos">Demos</a><a href="#resources">Resources</a><button type="button" data-open="contact" aria-haspopup="dialog" aria-controls="contact">Contact</button>
   </nav>
   <div class="partners"><a href="https://www.epfl.ch/labs/create/" target="_blank" rel="noopener"><img src="assets/img/logo_epfl.png" alt="EPFL CREATE Lab"></a><i></i><a href="https://www.melexis.com/" target="_blank" rel="noopener"><img src="assets/img/logo_melexis_light.png" alt="Melexis"></a></div>
   <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
@@ -126,60 +126,9 @@
   </article>
  </div>
 </section>
-<section id="touch" class="story">
- <div class="wrap split">
-  <div class="narrative"><div class="eyebrow">03 / Motivation</div>
-   <h2>The sense<br>of touch<span>.</span></h2>
-   <p>When a finger curls around a strawberry, the fruit presses against the middle and base of the finger as well as the tip. A fingertip sensor misses much of that grasp.</p>
-   <p>PhanTac senses contact on each of the three phalanges. Each segment reports where it touches the object and how much force it feels along three axes.</p>
-   <button class="link" data-video="overview"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Watch the overview <small>04:53</small></button>
-  </div>
-  <figure class="berry"><img src="assets/img/photo_strawberry.jpg" loading="lazy" alt="The three segments of PhanTac curling around a strawberry."><figcaption>Three-point grasp</figcaption></figure>
- </div>
-</section>
-<section class="chapter" id="experiments">
- <div class="wrap">
-  <div class="eyebrow">04 / Contact estimation</div>
-  <h2>Where and how much<span>?</span></h2>
-  <div class="test-grid">
-   <figure>
-    <button class="contact-figure" data-fig="10" aria-label="Enlarge Figure 11 from the paper">
-     <img src="assets/img/fig11_localization.jpg" loading="lazy" alt="Figure 11. Four grasps, the measured contact positions and 3D forces, and localization accuracy for each phalanx.">
-    </button>
-    <figcaption>Fig. 11 · Contact locations and force vectors</figcaption>
-   </figure>
-   <div class="narrative">
-    <p>The gear and prism touch all three phalanges. The USB drive and tomato touch only the fingertip and the base of the finger.</p>
-    <div class="objects" role="group" aria-label="Compare steady grasp forces from Figure 11">
-     <button>Gear</button><button>Prism</button><button>USB drive</button><button>Tomato</button>
-    </div>
-    <div id="loads" aria-live="polite"></div>
-    <strong class="stat">94.6<span>%</span></strong>
-    <p class="annotation">Mean longitudinal localization accuracy across the four objects, compared with camera tracking.</p>
-    <button class="link" data-fig="10">Enlarge Figure 11 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-   </div>
-  </div>
- </div>
-</section>
-<section class="chapter" id="validation">
- <div class="wrap">
-  <div class="validation-summary">
-   <div class="eyebrow">05 / Results</div>
-   <h2>Experimental validation<span>.</span></h2>
-   <p>Three samples per phalanx were tested against known contacts. Table I lists the force ranges for each axis.</p>
-   <a class="link" href="assets/phantac-calibration.svg" download>Download plots <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
-  </div>
-  <div class="plot">
-   <div class="plot-top"><h3 id="metric" aria-live="polite">Mean contact-point error</h3>
-    <div class="toggles" role="group" aria-label="Error metric"><button aria-pressed="true">Position</button><button aria-pressed="false">Fx</button><button aria-pressed="false">Fy</button><button aria-pressed="false">Fz</button></div>
-   </div>
-   <div id="chart" role="group" aria-labelledby="metric"></div>
-  </div>
- </div>
-</section>
 <section class="chapter" id="demos">
  <div class="wrap">
-  <div class="eyebrow">06 / Demonstrations</div>
+  <div class="eyebrow">03 / Demonstrations</div>
   <h2>Touch in action<span>.</span></h2>
   <div class="playlist">
    <div><video id="movie" controls playsinline preload="none" src="assets/videos/video_s1.mp4" poster="assets/img/poster_s1.jpg" aria-label="S1. Temporal response during grasping"></video>
@@ -190,7 +139,7 @@
 </section>
 <section class="chapter" id="resources">
  <div class="wrap">
-  <div class="eyebrow">07 / Publication</div>
+  <div class="eyebrow">04 / Publication</div>
   <div class="paper-heading">
    <h2>Read the paper<span>.</span></h2>
    <a class="link" href="assets/PhanTac_paper.pdf" target="_blank" rel="noopener">Open PDF <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>

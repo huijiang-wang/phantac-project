@@ -37,14 +37,16 @@ const clips=[
  ['s7','Finger workspace','The finger flexes at the base, at the coupled middle and distal joints, and then at all three joints together.']
 ];
 const movie=$('#movie'), tracks=$('#tracks');
-// Fig. 11b gives one force per segment for each grasp, not a time series.
-const objects=all('.objects button');
-const loads=[[.72,1.20,1.24],[.63,.62,1.89],[.98,0,.81],[.78,0,.69]];
-objects.forEach((button,i)=>button.onclick=()=>{
- select(objects,i);
- $('#loads').innerHTML=loads[i].map((f,j)=>'<div><small>'+['Distal','Middle','Proximal'][j]+'</small>'+f.toFixed(2)+' N</div>').join('');
-});
-objects[0].click();
+if($('#loads[data-forces]')){
+ // Fig. 11b gives one force per segment for each grasp, not a time series.
+ const objects=all('.objects button');
+ const loads=JSON.parse($('#loads').dataset.forces);
+ objects.forEach((button,i)=>button.onclick=()=>{
+  select(objects,i);
+  $('#loads').innerHTML=loads[i].map((f,j)=>'<div><small>'+['Distal','Middle','Proximal'][j]+'</small>'+f.toFixed(2)+' N</div>').join('');
+ });
+ objects[0].click();
+}
 clips.forEach(([key,title,desc],i)=>{
  const btn=document.createElement('button');
  btn.innerHTML='<small>'+key.toUpperCase()+'</small>'+title+icon('play');
@@ -300,28 +302,30 @@ function paperReader(){
 }
 paperReader();
 
-// Table I. Each group contains three independently fabricated phalanges.
-const table=[[2,0.27,0.11,0.14],[2.6,0.22,0.09,0.17],[2.4,0.16,0.1,0.16],[1.4,0.66,0.55,0.37],[1.4,0.54,0.49,0.32],[1.2,0.68,0.72,0.53],[0.9,0.4,0.36,0.29],[1.5,0.55,0.4,0.41],[1.3,0.52,0.38,0.35]];
 // Keep the citation downloadable when the page is opened directly from disk.
 if(location.protocol==='file:'){
  const bib=$('#bib a[download]');
  bib.href=URL.createObjectURL(new Blob([$('#citation').textContent+'\n'],{type:'text/plain;charset=utf-8'}));
  bib.download='PhanTac.bib';
 }
-const metrics=all('.toggles button');
-const chart=$('#chart');
-chart.innerHTML=['Distal','Middle','Proximal'].map((name,i)=>'<div class="group"><div>'+name+'</div><div>'+[1,2,3].map(j=>'<div class="row" data-id="'+j+'"><i></i><span></span></div>').join('')+'</div></div>').join('');
-function plot(index){
- select(metrics,index);
- const max=index?.8:3;
- $('#metric').textContent=index?'Force RMSE along '+['','x','y','z'][index]:'Mean contact-point error';
- all('.row').forEach((el,i)=>{
-  const v=table[i][index];el.firstChild.style.width=(100*v/max)+'%';
-  el.lastChild.textContent=v.toFixed(index?2:1)+(index?' N':' mm');
-  el.setAttribute('aria-label','Sample '+el.dataset.id+', '+el.lastChild.textContent);
- });
+if($('#chart[data-samples]')){
+ const metrics=all('.toggles button');
+ const chart=$('#chart');
+ // Table I. Three independently fabricated samples per phalanx.
+ const table=JSON.parse(chart.dataset.samples);
+ chart.innerHTML=['Distal','Middle','Proximal'].map((name,i)=>'<div class="group"><div>'+name+'</div><div>'+[1,2,3].map(j=>'<div class="row" data-id="'+j+'"><i></i><span></span></div>').join('')+'</div></div>').join('');
+ function plot(index){
+  select(metrics,index);
+  const max=index?.8:3;
+  $('#metric').textContent=index?'Force RMSE along '+['','x','y','z'][index]:'Mean contact-point error';
+  all('.row').forEach((el,i)=>{
+   const v=table[i][index];el.firstChild.style.width=(100*v/max)+'%';
+   el.lastChild.textContent=v.toFixed(index?2:1)+(index?' N':' mm');
+   el.setAttribute('aria-label','Sample '+el.dataset.id+', '+el.lastChild.textContent);
+  });
+ }
+ metrics.forEach((btn,i)=>btn.onclick=()=>plot(i));plot(0);
 }
-metrics.forEach((btn,i)=>btn.onclick=()=>plot(i));plot(0);
 
 // Illustrations have independent clocks. Scrubbing one never freezes the other.
 const notes=[
@@ -466,7 +470,7 @@ if(window.gsap&&window.ScrollTrigger){
  gsap.registerPlugin(ScrollTrigger);
  if(!reduce){
   all('main section:not(.hero) .eyebrow').forEach(el=>gsap.from(el,{scrollTrigger:{trigger:el,start:'top 97%'},x:-18,opacity:.25,duration:.65}));
-  gsap.fromTo('.berry img',{scale:1.14},{scale:1,scrollTrigger:{trigger:'#touch',start:'top bottom',end:'center 35%',scrub:true}});
+  if($('#touch'))gsap.fromTo('.berry img',{scale:1.14},{scale:1,scrollTrigger:{trigger:'#touch',start:'top bottom',end:'center 35%',scrub:true}});
  }
 }
 
