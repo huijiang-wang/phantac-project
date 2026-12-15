@@ -11,10 +11,10 @@
 <link rel="canonical" href="https://huijiang-wang.github.io/phantac/">
 <link rel="icon" href="assets/mark.svg">
 
-<link rel="stylesheet" href="style.css?v=9b0fadd15e">
+<link rel="stylesheet" href="style.css?v=c598d1f1f0">
 <script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
-<script defer src="app.js?v=34410bebf1"></script>
+<script defer src="app.js?v=36c6ec1f33"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7z M14 2v6h5 M8.5 12h7 M8.5 16h5"/></symbol>
@@ -90,13 +90,12 @@
    <div class="layers" role="group" aria-label="Reveal assembly layers">
     <button aria-pressed="false">Skin</button><button aria-pressed="false">Magnets</button><button aria-pressed="false">Sensors</button><button aria-pressed="true">Skeleton</button>
    </div>
-   <button class="link" data-fig="1">View original design figure <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
   </article>
   <article id="mechanism" class="diagram demo">
    <div class="demo-head"><div class="eyebrow">02 / Mechanism</div><button class="auto" aria-label="Pause compression animation"><i aria-hidden="true"></i><span>Pause</span></button></div>
    <h2>From magnetism to touch<span>.</span></h2>
    <div class="demo-stage" id="cross-section">
-   <svg viewBox="0 0 570 350" role="img" aria-label="Schematic cross-section. Two magnets from a group of four move with the skin above a fixed Hall sensor.">
+   <svg viewBox="0 0 570 350" role="img" aria-label="Schematic cross-section. As the skin compresses, two embedded magnets tilt toward the contact point above a fixed Hall sensor.">
     <defs>
      <linearGradient id="silicone" x2="0" y2="1"><stop stop-color="#b3d4ff" stop-opacity=".44"/><stop offset="1" stop-color="#476fa0" stop-opacity=".08"/></linearGradient>
      <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#eef6ff"/><stop offset=".5" stop-color="#7296bb"/><stop offset="1" stop-color="#354967"/></linearGradient>
@@ -105,6 +104,7 @@
     <g stroke="#85a2c7" fill="none"><path d="M80 310h410M130 310v-22h310v22M130 288h310v-9H130z" fill="#162f4a"/><path d="M245 279v-28h80v28" fill="url(#steel)"/></g>
     <g id="flux" fill="none" stroke="var(--accent-text)"></g>
     <path id="membrane" fill="url(#silicone)" stroke="#a4c5eb"/>
+    <path id="skin-grid" fill="none" stroke="#c2c6cc" stroke-opacity=".44" stroke-width=".65" vector-effect="non-scaling-stroke" aria-hidden="true"/>
     <ellipse id="contact-glow" cx="285" cy="80" rx="64" ry="10" fill="url(#pressure)"/>
     <g id="magpair" fill="url(#steel)" stroke="#ecf4ff"><rect x="176" y="126" width="54" height="26" rx="4"/><rect x="340" y="126" width="54" height="26" rx="4"/></g>
     <g id="press" stroke="var(--accent-text)" stroke-width="2"><path d="M285 12v62m-7-7 7 7 7-7" fill="none"/></g>
@@ -117,7 +117,6 @@
     <label for="load">Compressed</label>
    </div>
    <div class="drag-guide"><span aria-hidden="true">↔</span> Drag to compress the skin</div>
-   <button class="link" data-fig="3">See the sensing pipeline <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
   </article>
  </div>
 </section>
@@ -170,6 +169,7 @@
              Close, Ga{\"e}l and Hughes, Josie},
   journal = {IEEE/ASME Transactions on Mechatronics},
   year    = {2026},
+  doi     = {10.1109/TMECH.2026.3764770},
   note    = {Accepted}
 }</pre>
    </div>
@@ -190,7 +190,7 @@
   <button class="auto" id="banner-play" type="button" hidden><i aria-hidden="true"></i><span>Pause</span></button>
  </div>
 </footer>
-<dialog id="bib" aria-labelledby="bibtitle"><h3 id="bibtitle">Cite PhanTac</h3><pre></pre><div class="actions"><button class="button primary copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Copy BibTeX</button><a class="button" href="assets/PhanTac.bib" download>Download .bib</a></div></dialog>
+<dialog id="bib" aria-labelledby="bibtitle"><h3 id="bibtitle">Cite PhanTac</h3><pre></pre><div class="actions"><button class="button primary copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Copy BibTeX</button><a class="button" href="assets/PhanTac.bib?v=9fa303be0f" download>Download .bib</a></div></dialog>
 <dialog id="contact" aria-labelledby="contact-title">
  <h3 class="eyebrow" id="contact-title">Contact</h3>
  <div class="contact-groups">

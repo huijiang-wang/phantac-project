@@ -343,7 +343,7 @@ new ResizeObserver(()=>{
  const scale=diagram.getScreenCTM()?.a;
  if(scale>0)diagram.style.setProperty('--label-scale',1/scale);
 }).observe(diagram);
-// All magnets share one orientation. Both exterior branches run N to S.
+// All magnets share one local polarity. Both exterior branches run N to S.
 // Local +normal is outward from the silicone. The hero reads this convention too.
 const poleSign=1;
 document.documentElement.dataset.north=String(poleSign);
@@ -352,34 +352,71 @@ const svgElement=(tag,attrs,parent)=>{
  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
  parent.append(el);return el;
 };
-for(const x of [203,367]){
+// Material coordinates: u spans -1..1 across the skin, depth spans 0..1.
+const centre=285,halfWidth=165,thickness=100;
+const membrane=$('#membrane'),grid=$('#skin-grid');
+const magnets=all('#magpair rect').map(rect=>{
+ const {x,y,width,height}=rect.getBBox();
+ const cx=x+width/2,cy=y+height/2;
+ const field=svgElement('g',{},$('#flux'));
  for(const side of [-1,1]){
-  const branch=svgElement('g',{transform:'translate('+x+' 139) scale('+side+' '+poleSign+')'},$('#flux'));
+  const branch=svgElement('g',{transform:'translate('+cx+' '+cy+') scale('+side+' '+poleSign+')'},field);
   for(let j=0;j<6;j++){
    const a=33+j*8.5,h=28+j*9.5,r=20-j*3.2;
    svgElement('path',{opacity:1-.12*j,'stroke-width':1.5,
     d:'M'+r+' -13 C'+r+' '+(-h)+' '+a+' '+(-h)+' '+a+' 0 S'+r+' '+h+' '+r+' 13'},branch);
   }
  }
+ return {rect,field,cx,cy,u:(cx-centre)/halfWidth,depth:(cy-80)/thickness};
+});
+// Mirrored cubic curves. The top moves further inward than the bottom.
+// Both the mesh and the rigid inserts follow this same deformation.
+function skinPoint(u,depth,load){
+ const a=Math.abs(u),weight=1-a*a*(3-2*a);
+ return [
+  centre+halfWidth*u-24*load*(1-depth)*u*(1-a),
+  80+thickness*depth+(56-8*depth)*load*weight
+ ];
 }
-// Both skin surfaces use mirrored cubics with equally spaced x controls.
-// Their vertical displacement at a given x is the smoothstep polynomial.
-const offsetFraction=(285-203)/165;
-const atMagnet=1-offsetFraction**2*(3-2*offsetFraction);
+function skinRow(depth,load,reverse=false){
+ const side=reverse?-1:1;
+ const [x,y]=skinPoint(-side,depth,load);
+ const [,mid]=skinPoint(0,depth,load);
+ const bend=8*(1-depth)*load;
+ const step=side*halfWidth/3;
+ return (reverse?'L':'M')+x+' '+y+
+  ' C'+(x+step+side*bend)+' '+y+' '+(centre-step+side*bend)+' '+mid+' '+centre+' '+mid+
+  ' S'+(centre+2*step-side*bend)+' '+y+' '+(centre+3*step)+' '+y;
+}
 function compress(n){
- const load=n/100, shift=56*load, top=80+shift, bottom=180+48*load;
- // The magnet centres sit 59% of the way through the undeformed skin.
- const travel=atMagnet*(.41*shift+.59*48*load);
+ const load=n/100,shift=56*load;
  $('#press').setAttribute('transform','translate(0 '+shift+')');
  $('#contact-word').setAttribute('y',36+shift);
- $('#magpair').setAttribute('transform','translate(0 '+travel+')');
- $('#mag-word').setAttribute('y',144+travel);
- $('#contact-glow').setAttribute('cy',top);
+ $('#contact-glow').setAttribute('cy',80+shift);
  $('#contact-glow').setAttribute('opacity',load);
- $('#membrane').setAttribute('d',
-  'M120 80 C175 80 230 '+top+' 285 '+top+' S395 80 450 80 V180 '+
-  'C395 180 340 '+bottom+' 285 '+bottom+' S175 180 120 180Z');
- $('#flux').setAttribute('transform','translate(0 '+travel+')');
+ membrane.setAttribute('d',skinRow(0,load)+skinRow(1,load,true)+'Z');
+ let lines='';
+ for(let j=1;j<8;j++)lines+=skinRow(j/8,load);
+ for(let j=1;j<24;j++){
+  const u=j/12-1;
+  lines+='M'+skinPoint(u,0,load).join(' ')+'L'+skinPoint(u,1,load).join(' ');
+ }
+ grid.setAttribute('d',lines);
+ for(const {rect,field,cx,cy,u,depth} of magnets){
+  const [x,y]=skinPoint(u,depth,load);
+  // Polar rotation of the local deformation gradient. Strip out the
+  // stretch and shear so the magnet and its flux stay rigid together.
+  const a=Math.abs(u);
+  const xx=1-24*load*(1-depth)*(1-2*a)/halfWidth;
+  const yx=-6*u*(1-a)*(56-8*depth)*load/halfWidth;
+  const xy=24*load*u*(1-a)/thickness;
+  const yy=1-8*load*(1-a*a*(3-2*a))/thickness;
+  const angle=Math.atan2(yx-xy,xx+yy)*180/Math.PI;
+  const pose='translate('+(x-cx)+' '+(y-cy)+') rotate('+angle+' '+cx+' '+cy+')';
+  rect.setAttribute('transform',pose);
+  field.setAttribute('transform',pose);
+  if(u>0)$('#mag-word').setAttribute('y',y+5);
+ }
 }
 function demonstration(id,draw,period,description){
  const input=$(id),demo=input.closest('.demo'),stage=demo.querySelector('.demo-stage');
